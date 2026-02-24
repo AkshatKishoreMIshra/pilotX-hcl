@@ -13,13 +13,32 @@ router = APIRouter(prefix="/customer", tags=["Customer"], dependencies=[Depends(
 def view_upcoming_events(db: Session = Depends(get_db)):
     return db.query(Event).filter(Event.status == EventStatus.UPCOMING, Event.event_date > datetime.datetime.utcnow()).all()
 
-@router.get("/events/{event_id}/seats/available")
-def view_available_seats(event_id: int, db: Session = Depends(get_db)):
-    return db.query(Seat).filter(Seat.event_id == event_id, Seat.status == SeatStatus.AVAILABLE).all()
+@router.get("/events/{event_id}/seats")
+def view_all_seats(event_id: int, db: Session = Depends(get_db)):
+    return db.query(Seat).filter(Seat.event_id == event_id).all()
 
 @router.post("/orders", response_model=OrderResponse)
 def place_order(order_in: OrderCreate, db: Session = Depends(get_db), current_user = Depends(get_current_user)):
     return create_booking(db, current_user.id, order_in.event_id, order_in.seat_ids, order_in.payment_mode)
+
+@router.post("/orders/{order_id}/payment-simulate")
+def payment_simulate(order_id: int, db: Session = Depends(get_db), current_user = Depends(get_current_user)):
+    from app.models.models import Order, OrderStatus, Ticket, TicketStatus, Seat, SeatStatus
+    order = db.query(Order).filter(Order.id == order_id, Order.user_id == current_user.id).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    
+    if order.order_status != OrderStatus.PENDING:
+        raise HTTPException(status_code=400, detail="Order is already processed")
+    
+    order.order_status = OrderStatus.CONFIRMED
+    
+    # Activate tickets associated with this order
+    for ticket in order.tickets:
+        ticket.status = TicketStatus.ACTIVE
+    
+    db.commit()
+    return {"message": "Payment successful", "order_id": order_id}
 
 @router.get("/tickets", response_model=list[TicketResponse])
 def view_my_tickets(db: Session = Depends(get_db), current_user = Depends(get_current_user)):

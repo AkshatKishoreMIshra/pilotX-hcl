@@ -46,7 +46,7 @@ def create_booking(db: Session, user_id: int, event_id: int, seat_ids: List[int]
         event_id=event_id,
         total_amount=total_amount,
         payment_mode=payment_mode,
-        order_status=OrderStatus.CONFIRMED # Simulating payment confirmed
+        order_status=OrderStatus.PENDING
     )
     db.add(new_order)
     db.flush() # Get order ID
@@ -57,7 +57,7 @@ def create_booking(db: Session, user_id: int, event_id: int, seat_ids: List[int]
         ticket = Ticket(
             order_id=new_order.id,
             seat_id=seat.id,
-            status=TicketStatus.ACTIVE
+            status=TicketStatus.CANCELLED # Initially cancelled until payment
         )
         db.add(ticket)
 

@@ -1,0 +1,23 @@
+# Python & Environments
+__pycache__/
+*.pyc
+venv/
+.env
+.venv
+env/
+
+
+# Streamlit
+.streamlit/
+static/
+
+# IDEs & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Misc Irrelevant files
+*.log
+.pytest_cache/
+.mypy_cache/
