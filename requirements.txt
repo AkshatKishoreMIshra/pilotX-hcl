@@ -6,3 +6,4 @@ python-multipart
 pydantic
 pydantic-settings
 uuid
+bcrypt==4.0.1

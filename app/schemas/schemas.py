@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, Field
 from typing import List, Optional
 from datetime import datetime
 from app.models.models import UserRole, OrderStatus, TicketStatus, EventStatus, RefundStatus, SupportStatus, SeatStatus
@@ -6,14 +6,19 @@ from app.models.models import UserRole, OrderStatus, TicketStatus, EventStatus, 
 # User Schemas
 class UserBase(BaseModel):
     name: str
-    email: EmailStr
+    email: str
     role: UserRole
 
 class UserCreate(UserBase):
-    password: str
+    name: str
+    email: str
+    password: str = Field(
+        min_length=6,
+        max_length=72  # 👈 ADD THIS
+    )
 
 class UserLogin(BaseModel):
-    email: EmailStr
+    email: str
     password: str
 
 class UserResponse(UserBase):
