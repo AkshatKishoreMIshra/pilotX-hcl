@@ -1,79 +1,126 @@
-# Online Event Ticket Booking Platform
+# 🎫 EventX – Online Event Ticket Booking Platform
 
-A complete FastAPI-based backend for managing event ticket bookings.
+A **full-stack event management solution** with seamless ticket booking, featuring a **FastAPI backend** and an **interactive Streamlit frontend**.
 
-## Tech Stack
-- FastAPI
-- SQLAlchemy (SQLite)
-- Pydantic
-- Passlib (Bcrypt)
+Manage venues, events, tickets, and users—all in one place.
 
-## Folder Structure
-```
-app/
- ├── main.py            # Entry point
- ├── database.py        # DB config
- ├── models/            # SQLAlchemy models
- ├── schemas/           # Pydantic schemas
- ├── routers/           # API routes by role
- ├── services/          # Business logic
- ├── utils/             # Security & Dependencies
- ├── seed.py            # Initial data
-```
+---
 
-## Setup & Run
+## 🚀 Features
 
-1. **Install Dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
+### **🌐 Streamlit Frontend**
 
-2. **Seed Initial Data**
-   ```bash
-   python -m app.seed
-   ```
+* **Role-Based Dashboards** – Customized views for **Admin**, **Organizer**, **Customer**, **Entry Manager**, and **Support**.
+* **Seat Mapping** – Interactive grid for seat selection and booking.
+* **Real-Time Pricing** – Dynamic price calculation during checkout.
+* **Ticket Wallet** – View and manage purchased tickets with **unique codes**.
+* **Support & Refunds** – Raise support cases and track refunds within the app.
 
-3. **Run the Application**
-   ```bash
-   uvicorn app.main:app --reload
-   ```
+### **⚡ FastAPI Backend**
 
-4. **Access Swagger UI**
-   Open [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) in your browser.
+* **Role-Based Access Control (RBAC)** – Enforced via custom dependencies/middleware.
+* **Header-Based Authentication** – Uses `X-User-ID` and `X-Role` for session simulation.
+* **Business Logic Enforcement**:
 
-## Authentication (Role Simulation)
-The application uses two mandatory headers for authentication (no JWT):
-- `X-User-Email`: The email of the registered user.
-- `X-Role`: The role of the user (must match the database).
+  * Booking allowed only for **upcoming events**.
+  * Automatic ticket invalidation after the **event date**.
+  * Enforces **max tickets per user**.
+  * Refunds allowed **pre-event only**.
+  * **Ticket validation** and **entry logging** at gates.
 
-Available Seed Users:
-- **Admin**: `admin@event.com` / `adminpassword`
-- **Organizer**: `organizer@event.com` / `orgpassword`
-- **Customer**: `customer@event.com` / `custpassword`
-- **Entry Manager**: `entry@event.com` / `entrypassword`
-- **Support**: `support@event.com` / `supportpassword`
+---
 
-## Sample Payload for Ordering (Customer)
-**Endpoint**: `POST /customer/orders`
-**Headers**:
-- `X-User-Email`: `customer@event.com`
-- `X-Role`: `customer`
+## 🛠️ Tech Stack
 
-**Body**:
-```json
-{
-  "event_id": 1,
-  "seat_ids": [1, 2],
-  "payment_mode": "Credit Card"
-}
+* **Frontend**: Streamlit, Requests, Pandas
+* **Backend**: FastAPI, SQLAlchemy (SQLite), Pydantic
+* **Security**: Bcrypt for password hashing
+
+---
+
+## 📂 Project Structure
+
+```text
+.
+├── app/
+│   ├── main.py            # FastAPI entry point
+│   ├── database.py        # SQLite + SQLAlchemy setup
+│   ├── models/            # Database models
+│   ├── schemas/           # Pydantic schemas
+│   ├── routers/           # Route logic split by role
+│   ├── services/          # Core business services
+│   └── seed.py            # Database seeding script
+├── streamlit_app.py       # Streamlit frontend
+├── requirements.txt       # Python dependencies
+└── event_booking.db       # SQLite database file
 ```
 
-## Business Rules Implemented
-1. **Booking upcoming events only.**
-2. **Ticket invalid after event date.**
-3. **Max tickets per user per event enforcement.**
-4. **Refund allowed only before event date.**
-5. **Atomic refund logic** (Order=refunded, Seat=available, Ticket=cancelled).
-6. **Ticket invalid once marked as used.**
-7. **Seat double-booking prevention** (via transaction block and status checks).
-8. **Proper HTTP status codes and error messages.**
+---
+
+## ⚙️ Setup & Installation
+
+### 1️⃣ Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 2️⃣ Seed the database
+
+Populate the platform with **venues** (MSG, O2 Arena), **events** (Coldplay), and **users**:
+
+```bash
+python -m app.seed
+```
+
+### 3️⃣ Run the platform
+
+Run **two terminals** simultaneously:
+
+**Terminal 1 – Backend:**
+
+```bash
+uvicorn app.main:app --reload
+```
+
+**Terminal 2 – Frontend:**
+
+```bash
+streamlit run streamlit_app.py
+```
+
+---
+
+## 🔑 Testing Credentials
+
+All users use **password**: `password123`
+
+| Role              | Email                 | Purpose                        |
+| ----------------- | --------------------- | ------------------------------ |
+| **Admin**         | `admin@event.com`     | Create venues & events         |
+| **Organizer**     | `organizer@event.com` | Manage seats & event closures  |
+| **Customer**      | `customer@event.com`  | Book tickets & request refunds |
+| **Entry Manager** | `entry@event.com`     | Validate tickets at the gate   |
+| **Support**       | `support@event.com`   | Handle ticket/support cases    |
+
+---
+
+## 🛡️ API Authentication
+
+Authentication is simulated via **HTTP headers**:
+
+* `X-User-ID` → Numeric user ID
+* `X-Role` → User role (e.g., `customer`)
+
+---
+
+## 📜 Business Rules
+
+1. **Seat Booking** – Seats cannot be double-booked; booking is **atomic**.
+2. **Refunds** – Only allowed **before event date**, freeing the seat and cancelling the ticket.
+3. **Ticket Validation** – Entry managers mark tickets as **USED**, preventing re-entry.
+4. **Capacity Limit** – Organizers cannot create more seats than the venue’s total capacity.
+
+---
+
+
